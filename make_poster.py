@@ -33,7 +33,7 @@ def wrap(draw, text, face, width):
     return lines + [line]
 
 
-def copy(draw, text, x, y, width, filename, size, max_lines=1, centered=False, color=INK):
+def copy(draw, text, x, y, width, filename, size, max_lines=1, centered=False, color=INK, leading=4):
     for point_size in range(size, 7, -1):
         face = font(filename, point_size)
         lines = wrap(draw, text, face, width)
@@ -51,7 +51,9 @@ def copy(draw, text, x, y, width, filename, size, max_lines=1, centered=False, c
         if y < 0 or y + bottom - top > 1024:
             raise ValueError(f"Text falls outside canvas: {text}")
         draw.text((x + shift - left, y - top), line, font=face, fill=color)
-        y += point_size + 4
+        text_bottom = y + bottom - top
+        y += point_size + leading
+    return text_bottom
 
 
 SECOND_LEADS = (
@@ -118,10 +120,10 @@ def render():
         row, col = divmod(index, 2)
         x = columns[col]
         y = 584 + row * 88
-        copy(draw, headline, x, y, column, "timesbd.ttf", 25)
-        copy(draw, summary, x, y + 29, column, "georgia.ttf", 18, max_lines=2)
+        headline_bottom = copy(draw, headline, x, y, column, "timesbd.ttf", 28, max_lines=2, leading=-5)
+        copy(draw, summary, x, max(y + 29, headline_bottom + 4), column, "georgia.ttf", 17, max_lines=2)
         if row < 3:
-            draw.line((x, y + 76, x + column, y + 76), fill=INK)
+            draw.line((x, y + 84, x + column, y + 84), fill=INK)
 
     draw.line((LEFT, 936, RIGHT, 936), fill=RED, width=2)
     copy(draw, "Also today: MI6 chief warns of AI risks - Belgium calls coalition talks for Monday - Dachshunds parade in Zagreb",
